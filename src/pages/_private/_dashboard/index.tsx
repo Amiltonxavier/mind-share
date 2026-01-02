@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { IdeaCard } from "../../../components/idea-card";
+
 import { Lightbulb, MessageSquare, Plus, ThumbsUp } from "lucide-react";
 import React from "react";
 import { NewIdeaDialog } from "./-components/new-idea-dialog";
+import { IdeaCard } from "@/components/idea-card";
 
 export const Route = createFileRoute("/_private/_dashboard/")({
   component: RouteComponent,

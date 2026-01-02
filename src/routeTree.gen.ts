@@ -9,19 +9,30 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './pages/__root'
+import { Route as PrivateLayoutRouteImport } from './pages/_private/layout'
 import { Route as AuthLayoutRouteImport } from './pages/_auth/layout'
 import { Route as PrivateDashboardLayoutRouteImport } from './pages/_private/_dashboard/layout'
+import { Route as PrivateUsersIndexRouteImport } from './pages/_private/users/index'
 import { Route as PrivateDashboardIndexRouteImport } from './pages/_private/_dashboard/index'
 import { Route as AuthSignUpIndexRouteImport } from './pages/_auth/sign-up/index'
 import { Route as AuthLoginIndexRouteImport } from './pages/_auth/login/index'
 
+const PrivateLayoutRoute = PrivateLayoutRouteImport.update({
+  id: '/_private',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthLayoutRoute = AuthLayoutRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivateDashboardLayoutRoute = PrivateDashboardLayoutRouteImport.update({
-  id: '/_private/_dashboard',
-  getParentRoute: () => rootRouteImport,
+  id: '/_dashboard',
+  getParentRoute: () => PrivateLayoutRoute,
+} as any)
+const PrivateUsersIndexRoute = PrivateUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => PrivateLayoutRoute,
 } as any)
 const PrivateDashboardIndexRoute = PrivateDashboardIndexRouteImport.update({
   id: '/',
@@ -43,41 +54,54 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginIndexRoute
   '/sign-up': typeof AuthSignUpIndexRoute
   '/': typeof PrivateDashboardIndexRoute
+  '/users': typeof PrivateUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof AuthLoginIndexRoute
   '/sign-up': typeof AuthSignUpIndexRoute
   '/': typeof PrivateDashboardIndexRoute
+  '/users': typeof PrivateUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthLayoutRouteWithChildren
+  '/_private': typeof PrivateLayoutRouteWithChildren
   '/_private/_dashboard': typeof PrivateDashboardLayoutRouteWithChildren
   '/_auth/login/': typeof AuthLoginIndexRoute
   '/_auth/sign-up/': typeof AuthSignUpIndexRoute
   '/_private/_dashboard/': typeof PrivateDashboardIndexRoute
+  '/_private/users/': typeof PrivateUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/login' | '/sign-up' | '/'
+  fullPaths: '/login' | '/sign-up' | '/' | '/users'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/sign-up' | '/'
+  to: '/login' | '/sign-up' | '/' | '/users'
   id:
     | '__root__'
     | '/_auth'
+    | '/_private'
     | '/_private/_dashboard'
     | '/_auth/login/'
     | '/_auth/sign-up/'
     | '/_private/_dashboard/'
+    | '/_private/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
-  PrivateDashboardLayoutRoute: typeof PrivateDashboardLayoutRouteWithChildren
+  PrivateLayoutRoute: typeof PrivateLayoutRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_private': {
+      id: '/_private'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof PrivateLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -90,7 +114,14 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: ''
       preLoaderRoute: typeof PrivateDashboardLayoutRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof PrivateLayoutRoute
+    }
+    '/_private/users/': {
+      id: '/_private/users/'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof PrivateUsersIndexRouteImport
+      parentRoute: typeof PrivateLayoutRoute
     }
     '/_private/_dashboard/': {
       id: '/_private/_dashboard/'
@@ -144,9 +175,23 @@ const PrivateDashboardLayoutRouteWithChildren =
     PrivateDashboardLayoutRouteChildren,
   )
 
+interface PrivateLayoutRouteChildren {
+  PrivateDashboardLayoutRoute: typeof PrivateDashboardLayoutRouteWithChildren
+  PrivateUsersIndexRoute: typeof PrivateUsersIndexRoute
+}
+
+const PrivateLayoutRouteChildren: PrivateLayoutRouteChildren = {
+  PrivateDashboardLayoutRoute: PrivateDashboardLayoutRouteWithChildren,
+  PrivateUsersIndexRoute: PrivateUsersIndexRoute,
+}
+
+const PrivateLayoutRouteWithChildren = PrivateLayoutRoute._addFileChildren(
+  PrivateLayoutRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
-  PrivateDashboardLayoutRoute: PrivateDashboardLayoutRouteWithChildren,
+  PrivateLayoutRoute: PrivateLayoutRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
